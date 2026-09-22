@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tasks</title></head>
+<body><h1>My Tasks</h1>
+<p><a href="{% url 'CreateTask' %}">
+    <button type="button">Create Task</button>
+</a></p>
+<form method="post" action="{% url 'logout' %}"> {% csrf_token %}
+    <button type="submit">Logout</button>
+</form>
+<hr>
+{% for task in object_list %}
+<div><strong>{{ task.title }}</strong> {% if task.completed %} <span>✓ Completed</span> {% else %}
+    <span>Not completed</span> {% endif %} <a href="{% url 'updateTask' task.id %}">
+        <button type="button">Edit</button>
+    </a> <a href="{% url 'deleteTask' task.id %}">
+        <button type="button">Delete</button>
+    </a>
+    <form method="post" action="{% url 'completeTask' task.id %}"> {% csrf_token %} {% if task.completed %}
+        <button type="submit">Mark Undone</button>
+        {% else %}
+        <button type="submit">Mark Done</button>
+        {% endif %}
+    </form>
+</div>
+<hr>
+{% empty %} <p>No tasks yet.</p> {% endfor %}
+</body>
