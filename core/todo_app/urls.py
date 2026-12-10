@@ -23,6 +23,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('core.tasks.urls')),
     path('accounts/', include('core.accounts.urls')),
+    path('api/v1/', include('core.tasks.api.v1.urls')),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
