@@ -1,2 +1,5 @@
 django == 5.2.9
 python-decouple
+djangorestframework
+markdown
+django-filter
