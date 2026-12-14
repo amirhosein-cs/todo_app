@@ -1,5 +1,12 @@
+#general modules
 django == 5.2.9
 python-decouple
 djangorestframework
+
+
+# third party modules
 markdown
 django-filter
+drf-yasg[validation]
+
+# deployment module
