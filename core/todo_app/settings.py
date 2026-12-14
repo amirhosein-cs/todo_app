@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'core.accounts',
     'core.tasks',
     "rest_framework",
+    'drf_yasg',
 ]
 
 MIDDLEWARE = [

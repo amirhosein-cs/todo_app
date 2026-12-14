@@ -5,7 +5,8 @@ from rest_framework.views import APIView
 from ...models import Task
 from core.tasks.api.v1.serializers import TaskSerializer
 from django.shortcuts import get_object_or_404
-
+from drf_yasg.utils import swagger_auto_schema
+from drf_yasg import openapi
 
 class TaskListCreateAPIView(APIView):
     """
@@ -15,7 +16,10 @@ class TaskListCreateAPIView(APIView):
     and create new tasks.
     """
     permission_classes = [IsAuthenticated]
-
+    queryset = Task.objects.all()
+    @swagger_auto_schema(
+        responses={200: TaskSerializer(many=True)}
+    )
     def get(self, request):
         """
         Retrieve all tasks belonging to the current user.
@@ -24,14 +28,26 @@ class TaskListCreateAPIView(APIView):
         serializer = TaskSerializer(queryset, many=True)
         return Response(serializer.data)
 
+    @swagger_auto_schema(
+        request_body=TaskSerializer,
+        responses={
+            201: openapi.Response(
+                description="Created",
+                schema=TaskSerializer
+            )
+        }
+    )
     def post(self, request):
         """
         Create a new task for the current user.
         """
         serializer = TaskSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(serializer.data)
+        serializer.save(user=request.user)
+        return Response(
+            serializer.data,
+            status=status.HTTP_201_CREATED
+        )
 
 
 
@@ -43,7 +59,7 @@ class TaskDetailAPIView(APIView):
     Users can only access and modify their own tasks.
     """
     permission_classes = [IsAuthenticated]
-
+    queryset = Task.objects.all()
     def get_object(self, pk):
         """
         Retrieve a task owned by the current user.
@@ -54,6 +70,14 @@ class TaskDetailAPIView(APIView):
                                  )
         return task
 
+    @swagger_auto_schema(
+        responses={
+            200: openapi.Response(
+                description="Task retrieved successfully",
+                schema=TaskSerializer
+            )
+        }
+    )
     def get(self, request, pk):
         """
         Retrieve a specific task by its ID.
@@ -62,6 +86,15 @@ class TaskDetailAPIView(APIView):
         serializer = TaskSerializer(task)
         return Response(serializer.data)
 
+    @swagger_auto_schema(
+        request_body=TaskSerializer,
+        responses={
+            200: openapi.Response(
+                description="Task updated successfully",
+                schema=TaskSerializer
+            )
+        }
+    )
     def put(self, request, pk):
         """
         Completely update an existing task.
@@ -72,6 +105,15 @@ class TaskDetailAPIView(APIView):
         serializer.save()
         return Response(serializer.data)
 
+    @swagger_auto_schema(
+        request_body=TaskSerializer(partial=True),
+        responses={
+            200: openapi.Response(
+                description="Task partially updated successfully",
+                schema=TaskSerializer
+            )
+        }
+    )
     def patch(self, request, pk):
         """
         Partially update an existing task.
@@ -85,6 +127,13 @@ class TaskDetailAPIView(APIView):
         serializer.save()
         return Response(serializer.data)
 
+    @swagger_auto_schema(
+        responses={
+            204: openapi.Response(
+                description="Task deleted successfully"
+            )
+        }
+    )
     def delete(self, request, pk):
         """
         Delete a specific task.
